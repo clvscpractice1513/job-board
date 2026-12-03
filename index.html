@@ -4,10 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>徵才資訊｜中壢高商實習處</title>
-<meta name="description" content="中壢高商實習處公告之企業與校友徵才資訊">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<meta property="og:image" content="img/logo-512.png">
+<meta name="description" content="桃園市立中壢高商實習處公告的企業與校友徵才資訊，經審核後刊登，歡迎同學與畢業生應徵。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="桃園市立中壢高商 實習處">
+<meta property="og:title" content="壢商徵才資訊｜中壢高商實習處">
+<meta property="og:description" content="桃園市立中壢高商實習處公告的企業與校友徵才資訊，經審核後刊登，歡迎同學與畢業生應徵。">
+<meta property="og:url" content="https://clvscpractice1513.github.io/job-board/">
+<meta property="og:image" content="https://clvscpractice1513.github.io/job-board/img/logo-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="style.css?v=20261203d">
 <style>
   .filters { display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; gap: 10px; align-items: center; }
@@ -45,7 +53,7 @@
 </header>
 
 <main>
-  <div id="demoBanner" class="demo-banner" hidden>示範模式：目前顯示的是範例職缺，連接後端後就會顯示真實資料。</div>
+  <div id="demoBanner" class="demo-banner" hidden></div>
 
   <section class="panel">
     <div class="filters">
@@ -136,6 +144,7 @@
 
   async function load() {
     if (!C.API_URL) {
+      $('demoBanner').textContent = '示範模式：目前顯示的是範例職缺，連接後端後就會顯示真實資料。';
       $('demoBanner').hidden = false;
       jobs = DEMO_JOBS;
       return render();

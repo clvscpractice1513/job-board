@@ -6,7 +6,16 @@
 <title>填寫就業機會卡｜中壢高商實習處</title>
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<meta property="og:image" content="img/logo-512.png">
+<meta name="description" content="歡迎企業與校友提供職缺！線上填寫就業機會卡，經桃園市立中壢高商實習處審核後，公告於本校徵才資訊頁。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="桃園市立中壢高商 實習處">
+<meta property="og:title" content="填寫就業機會卡｜中壢高商實習處">
+<meta property="og:description" content="歡迎企業與校友提供職缺！線上填寫就業機會卡，經桃園市立中壢高商實習處審核後，公告於本校徵才資訊頁。">
+<meta property="og:url" content="https://clvscpractice1513.github.io/job-board/post.html">
+<meta property="og:image" content="https://clvscpractice1513.github.io/job-board/img/logo-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="style.css?v=20261203d">
 <style>
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
@@ -82,7 +91,7 @@
 </header>
 
 <main>
-  <div id="demoBanner" class="demo-banner" hidden>示範模式：尚未連接後端，送出後不會真的寄出資料。</div>
+  <div id="demoBanner" class="demo-banner" hidden></div>
 
   <div class="layout" id="formWrap">
     <form id="jobForm" novalidate>
@@ -290,7 +299,7 @@
   const $ = id => document.getElementById(id);
   const form = $('jobForm');
 
-  if (!C.API_URL) $('demoBanner').hidden = false;
+  if (!C.API_URL) { $('demoBanner').textContent = '示範模式：尚未連接後端，送出後不會真的寄出資料。'; $('demoBanner').hidden = false; }
   $('officeContact').innerHTML = '填寫問題請洽' + C.OFFICE_UNIT + ' <span class="nowrap">' + C.OFFICE_PHONE + '</span>';
 
   // 下拉與選項
