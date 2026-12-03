@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>就業機會卡審核｜中壢高商實習處</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .site-header { padding-bottom: 64px; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .btn-sm { padding: 7px 14px; font-size: 14px; }
+
+  /* 登入 */
+  .login { max-width: 440px; margin: 0 auto; }
+  .login h2 { margin: 0 0 6px; color: var(--navy); }
+  .login p { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+  .login input[type=password] { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; }
+  .login .check { display: flex; gap: 8px; align-items: center; margin: 12px 0 16px; font-size: 14.5px; }
+  .msg { border-radius: 10px; padding: 10px 14px; font-size: 14.5px; margin-top: 12px; }
+  .msg.err { background: var(--red-soft); color: var(--red); }
+  .msg.warn { background: var(--amber-soft); color: var(--amber); }
+
+  /* 分頁 */
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .tabs button { flex: none; font: inherit; font-size: 14.5px; font-weight: 700; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .tabs .n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: #eef1f5; color: var(--navy-2); font-size: 12px; }
+  .tabs button.on .n { background: rgba(255,255,255,.2); color: #fff; }
+  .tabs .n.hot { background: var(--accent); color: #fff; }
+  .search { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; margin-top: 12px; }
+
+  /* 案件卡片 */
+  .list { display: grid; gap: 14px; }
+  .case { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; border-left: 5px solid var(--line); }
+  .case.s-待審核 { border-left-color: #e9b949; }
+  .case.s-已核准 { border-left-color: var(--green); }
+  .case.s-退件 { border-left-color: var(--red); }
+  .case-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .chip { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef1f5; color: var(--navy-2); white-space: nowrap; }
+  .chip.s-待審核 { background: var(--amber-soft); color: var(--amber); }
+  .chip.s-已核准 { background: var(--green-soft); color: var(--green); }
+  .chip.s-退件 { background: var(--red-soft); color: var(--red); }
+  .case h3 { margin: 8px 0 2px; font-size: 19px; line-height: 1.35; }
+  .company { font-weight: 700; color: var(--navy-2); }
+  .taxid { font-size: 13.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+  .taxid button, .linkbtn { font: inherit; font-size: 13px; border: none; background: none; color: var(--navy-2); text-decoration: underline; cursor: pointer; padding: 0; }
+  .flags { background: var(--red-soft); color: var(--red); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin-top: 10px; font-weight: 500; }
+  .kv { display: grid; grid-template-columns: 74px 1fr; gap: 4px 10px; font-size: 14.5px; margin-top: 10px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; white-space: pre-line; word-break: break-word; }
+  details.more { margin-top: 8px; }
+  details.more summary { cursor: pointer; color: var(--navy-2); font-weight: 700; font-size: 14px; padding: 4px 0; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .reason { background: var(--red-soft); color: var(--red); border-radius: 8px; padding: 6px 10px; font-size: 14px; margin-top: 8px; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .actions .btn { padding: 9px 16px; font-size: 15px; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: #fff; color: var(--red); border: 1.5px solid var(--red); }
+  .btn-gray { background: #fff; color: var(--muted); border: 1.5px solid var(--line); }
+  .reject-box { width: 100%; display: none; margin-top: 6px; }
+  .reject-box.show { display: block; }
+  .reject-box textarea { width: 100%; font: inherit; font-size: 15px; padding: 10px; border: 1.5px solid var(--line); border-radius: 10px; min-height: 80px; }
+  .quick-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .quick-reasons button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fafafa; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14.5px; opacity: 0; transition: .25s; pointer-events: none; z-index: 10; max-width: 90vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .busy { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand"><img src="img/logo.png" alt="桃園市立中壢高商校徽" width="64" height="64"><div><div class="school">桃園市立中壢高級商業職業學校</div><div class="school-sub">實習處｜內部審核頁</div></div></div>
+    <h1>就業機會卡審核</h1>
+    <div class="top-actions" id="topActions" hidden>
+      <button class="btn btn-ghost btn-sm" id="reloadBtn" type="button">↻ 重新整理</button>
+      <a class="btn btn-ghost btn-sm" id="sheetLink" href="#" target="_blank" rel="noopener">開啟試算表</a>
+      <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">看職缺牆</a>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">登出</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 登入 -->
+  <section class="panel login" id="loginPanel">
+    <h2>🔒 請輸入審核金鑰</h2>
+    <p>此頁僅供實習處審核使用。金鑰請洽就業組。</p>
+    <form id="loginForm">
+      <input type="password" id="keyInput" autocomplete="current-password" placeholder="審核金鑰" aria-label="審核金鑰">
+      <label class="check"><input type="checkbox" id="remember" checked> 在這台裝置記住金鑰</label>
+      <button class="btn btn-accent" type="submit" id="loginBtn">進入審核</button>
+    </form>
+    <div class="msg err" id="loginMsg" hidden></div>
+  </section>
+
+  <!-- 審核 -->
+  <section id="adminPanel" hidden>
+    <div class="panel">
+      <div class="tabs" id="tabs"></div>
+      <input class="search" type="search" id="search" placeholder="🔍 搜尋公司、職稱、編號、統編…" aria-label="搜尋">
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<footer class="site-footer"><div class="copy">© 中壢高商實習處就業組</div></footer>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const C = window.JOB_CONFIG;
+  const $ = id => document.getElementById(id);
+  const esc = JobUI.esc;
+  const KEY_STORE = 'jobboard_admin_key';
+  let KEY = '';
+  let jobs = [];
+  let tab = '待審核';
+
+  const TABS = [
+    ['待審核', j => j.status === '待審核'],
+    ['已核准', j => j.status === '已核准'],
+    ['退件', j => j.status === '退件'],
+    ['已結束', j => j.status === '已到期' || j.status === '已下架'],
+    ['全部', () => true]
+  ];
+  const QUICK_REASONS = ['薪資資訊不完整，請填寫明確薪資範圍', '統一編號與公司名稱不符', '工作內容描述不足，請再詳細說明',
+    '雇用條件涉及就業歧視（性別、年齡、婚姻等），請修改', '職缺內容疑似不實，暫不公告'];
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  async function api(body) {
+    const r = await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ key: KEY }, body)) });
+    return r.json();
+  }
+
+  // ---------- 登入 ----------
+  function showLoginError(msg, warn) {
+    const m = $('loginMsg'); m.hidden = false; m.className = 'msg ' + (warn ? 'warn' : 'err'); m.innerHTML = msg;
+  }
+  async function login(key, remember) {
+    KEY = key;
+    $('loginBtn').disabled = true; $('loginBtn').textContent = '驗證中…';
+    try {
+      const res = await api({ action: 'adminList' });
+      if (res.ok && res.jobs) {
+        if (remember) localStorage.setItem(KEY_STORE, key);
+        $('loginPanel').hidden = true; $('adminPanel').hidden = false; $('topActions').hidden = false;
+        if (res.sheetUrl) $('sheetLink').href = res.sheetUrl;
+        jobs = res.jobs;
+        if (!jobs.some(j => j.status === '待審核')) tab = '全部';
+        render();
+        return;
+      }
+      localStorage.removeItem(KEY_STORE);
+      if (res.auth === false) showLoginError('審核金鑰不正確，請再確認。');
+      else showLoginError('後端尚未更新審核功能。請先在 Apps Script 貼上新版 Code.gs 並部署新版本。', true);
+    } catch (err) {
+      showLoginError('連線失敗，請稍後再試。（' + esc(err.message) + '）');
+    } finally {
+      $('loginBtn').disabled = false; $('loginBtn').textContent = '進入審核';
+    }
+  }
+  $('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const k = $('keyInput').value.trim();
+    if (k) login(k, $('remember').checked);
+  });
+  $('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem(KEY_STORE); location.reload();
+  });
+  $('reloadBtn').addEventListener('click', async () => {
+    $('list').classList.add('busy');
+    try {
+      const res = await api({ action: 'adminList' });
+      if (res.ok) { jobs = res.jobs; render(); toast('已更新'); } else toast(res.error || '更新失敗');
+    } catch (err) { toast('連線失敗'); }
+    $('list').classList.remove('busy');
+  });
+
+  // ---------- 畫面 ----------
+  function render() {
+    $('tabs').innerHTML = TABS.map(([name, fn]) => {
+      const n = jobs.filter(fn).length;
+      const hot = name === '待審核' && n > 0;
+      return `<button type="button" data-tab="${name}" class="${tab === name ? 'on' : ''}">${name}<span class="n${hot ? ' hot' : ''}">${n}</span></button>`;
+    }).join('');
+    const fn = TABS.find(t => t[0] === tab)[1];
+    const kw = $('search').value.trim().toLowerCase();
+    const list = jobs.filter(fn).filter(j => !kw ||
+      [j.id, j.company, j.title, j.taxId, j.contactName, j.area].join(' ').toLowerCase().includes(kw));
+    $('list').innerHTML = list.length ? list.map(card).join('') :
+      `<div class="empty">${tab === '待審核' ? '🎉 目前沒有待審核的案件' : '沒有符合的案件'}</div>`;
+  }
+
+  function payLine(j) {
+    const p = JobUI.payText(j);
+    return typeof p === 'string' ? p : p.main + ' ' + p.unit;
+  }
+
+  function card(j) {
+    const yes = JobUI.isYes;
+    const kv = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+    const time = j.timeStart && j.timeEnd ? j.timeStart + '～' + j.timeEnd + (j.timeNote ? '，' + j.timeNote : '') : j.timeNote;
+    const tags = [j.jobType, j.area, j.headcount && '徵 ' + j.headcount + ' 名', yes(j.freshGrad) && '歡迎應屆', yes(j.students) && '可配合在學生'].filter(Boolean).join('｜');
+
+    let actions = '';
+    if (j.status === '待審核') actions = `<button class="btn btn-green" data-act="approve">✓ 核准公告</button><button class="btn btn-red" data-act="reject">✕ 退件</button>`;
+    else if (j.status === '已核准') actions = `<button class="btn btn-gray" data-act="remove">下架</button>`;
+    else if (j.status === '退件') actions = `<button class="btn btn-green" data-act="approve">改為核准</button><button class="btn btn-gray" data-act="pending">改回待審核</button>`;
+    else actions = `<button class="btn btn-green" data-act="approve">重新上架</button>`;
+
+    return `
+    <article class="case s-${esc(j.status)}" data-id="${esc(j.id)}">
+      <div class="case-head"><span>${esc(j.id)}｜${esc(j.submittedAt)}</span><span class="chip s-${esc(j.status)}">${esc(j.status)}</span></div>
+      <h3>${esc(j.title)}</h3>
+      <div class="company">${esc(j.company)}${yes(j.isAlumni) ? ' 🎓 校友' + (j.alumniInfo ? '（' + esc(j.alumniInfo) + '）' : '') : ''}</div>
+      <div class="taxid">統編 ${esc(j.taxId)}
+        <button type="button" data-copy="${esc(j.taxId)}">複製</button>
+        <a href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">商工登記查詢 ↗</a>
+      </div>
+      ${j.flags ? `<div class="flags">${esc(j.flags)}</div>` : ''}
+      ${j.status === '退件' && j.rejectReason ? `<div class="reason">退件原因：${esc(j.rejectReason)}</div>` : ''}
+      <dl class="kv">
+        <dt>薪資</dt><dd><b>${esc(payLine(j))}</b></dd>
+        ${kv('條件', tags)}
+        ${kv('時間', time)}
+        ${kv('刊登至', j.deadline)}
+        ${kv('聯絡', [j.contactName, j.contactPhone, j.contactEmail].filter(Boolean).join('｜'))}
+      </dl>
+      <details class="more"><summary>完整內容</summary>
+        <dl class="kv">
+          ${kv('工作內容', j.duties)}
+          ${kv('雇用條件', j.requirements)}
+          ${kv('待遇福利', j.benefits)}
+          ${kv('其他', j.others)}
+          ${kv('應徵方式', j.howToApply)}
+          ${kv('工作地址', j.workAddress)}
+          ${kv('公司地址', j.companyAddress)}
+        </dl>
+      </details>
+      ${j.publishDate || j.mailed ? `<div class="meta">${j.publishDate ? '公布 ' + esc(j.publishDate) + '　' : ''}${j.mailed ? '已寄：' + esc(j.mailed) : ''}</div>` : ''}
+      <div class="actions">
+        ${actions}
+        <div class="reject-box">
+          <div class="quick-reasons">${QUICK_REASONS.map(r => `<button type="button" data-reason="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+          <textarea placeholder="退件原因（會寄給廠商）"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn btn-red" data-act="confirmReject">確認退件並寄信</button>
+            <button class="btn btn-gray" data-act="cancelReject">取消</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  async function update(id, status, rejectReason, el) {
+    el.classList.add('busy');
+    try {
+      const body = { action: 'adminUpdate', id, status };
+      if (rejectReason !== undefined) body.rejectReason = rejectReason;
+      const res = await api(body);
+      if (!res.ok) throw new Error(res.error || '更新失敗');
+      const i = jobs.findIndex(j => j.id === id);
+      if (i > -1) jobs[i] = res.job;
+      render();
+      toast({ '已核准': '已核准，職缺已公告並通知廠商', '退件': '已退件並通知廠商', '已下架': '已下架', '待審核': '已改回待審核' }[status] || '已更新');
+    } catch (err) {
+      el.classList.remove('busy');
+      toast('⚠ ' + err.message);
+    }
+  }
+
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    tab = b.dataset.tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('search').addEventListener('input', render);
+
+  $('list').addEventListener('click', e => {
+    const copy = e.target.closest('[data-copy]');
+    if (copy) { navigator.clipboard && navigator.clipboard.writeText(copy.dataset.copy).then(() => toast('統編已複製')); return; }
+    const el = e.target.closest('.case'); if (!el) return;
+    const id = el.dataset.id;
+    const box = el.querySelector('.reject-box');
+    const reasonBtn = e.target.closest('[data-reason]');
+    if (reasonBtn) {
+      const ta = box.querySelector('textarea');
+      ta.value = ta.value ? ta.value + '\n' + reasonBtn.dataset.reason : reasonBtn.dataset.reason;
+      return;
+    }
+    const act = (e.target.closest('[data-act]') || {}).dataset?.act;
+    if (!act) return;
+    const j = jobs.find(x => x.id === id);
+    if (act === 'approve') {
+      if (confirm(`確定核准「${j.company}／${j.title}」？\n職缺會立即公告，並寄信通知廠商。`)) update(id, '已核准', undefined, el);
+    } else if (act === 'reject') {
+      box.classList.add('show'); box.querySelector('textarea').focus();
+    } else if (act === 'cancelReject') {
+      box.classList.remove('show');
+    } else if (act === 'confirmReject') {
+      const reason = box.querySelector('textarea').value.trim();
+      if (!reason) { toast('請填寫退件原因'); return; }
+      update(id, '退件', reason, el);
+    } else if (act === 'remove') {
+      if (confirm(`確定下架「${j.company}／${j.title}」？\n職缺會從職缺牆移除（不會寄信）。`)) update(id, '已下架', undefined, el);
+    } else if (act === 'pending') {
+      update(id, '待審核', undefined, el);
+    }
+  });
+
+  // 自動登入
+  const saved = localStorage.getItem(KEY_STORE);
+  if (saved) login(saved, true);
+})();
+</script>
+</body>
+</html>

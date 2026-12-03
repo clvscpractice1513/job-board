@@ -152,6 +152,9 @@ function doPost(e) {
     return json_({ ok: false, error: '資料格式錯誤' });
   }
 
+  // 審核頁（admin.html）的請求
+  if (data.action) return handleAdmin_(data);
+
   // 防機器人：隱藏欄位有填就當成垃圾訊息
   if (data.website) return json_({ ok: true, id: 'X' });
 
@@ -193,8 +196,13 @@ function onStatusEdit(e) {
   if (sh.getName() !== CONFIG.SHEET_NAME || e.range.getRow() < 2) return;
   const col = e.range.getColumn();
   if (col !== colIndex_('status') && col !== colIndex_('rejectReason')) return;
+  const msg = applyStatus_(sh, e.range.getRow());
+  if (msg) e.source.toast(msg, '就業機會卡', 6);
+}
 
-  const rowNum = e.range.getRow();
+// 依目前狀態補公布日期、寄通知信（試算表手動修改與審核頁共用）
+// 回傳需要提醒使用者的訊息（沒有則回傳空字串）
+function applyStatus_(sh, rowNum) {
   const r = rowToObj_(sh.getRange(rowNum, 1, 1, COLUMNS.length).getValues()[0]);
   const set = (key, val) => sh.getRange(rowNum, colIndex_(key)).setValue(val);
 
@@ -216,10 +224,7 @@ function onStatusEdit(e) {
   }
 
   if (r.status === STATUS.REJECTED) {
-    if (!r.rejectReason) {
-      e.source.toast('請在「退件原因」欄填寫原因，填完後會自動寄信給廠商。', '就業機會卡', 6);
-      return;
-    }
+    if (!r.rejectReason) return '請在「退件原因」欄填寫原因，填完後會自動寄信給廠商。';
     if (r.mailed.indexOf('退件') === -1 && r.contactEmail) {
       MailApp.sendEmail({
         to: r.contactEmail,
@@ -234,6 +239,58 @@ function onStatusEdit(e) {
       set('mailed', (r.mailed ? r.mailed + '、' : '') + '退件 ' + now_());
     }
   }
+  return '';
+}
+
+// ===== 審核頁 API =====
+// 審核金鑰存在「專案設定 → 指令碼屬性」的 ADMIN_KEY，不寫在程式碼裡
+function showAdminKey() {
+  const props = PropertiesService.getScriptProperties();
+  let key = props.getProperty('ADMIN_KEY');
+  if (!key) {
+    key = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
+    props.setProperty('ADMIN_KEY', key);
+  }
+  Logger.log('審核金鑰：' + key);
+}
+
+function handleAdmin_(d) {
+  const key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!key || d.key !== key) {
+    Utilities.sleep(800);
+    return json_({ ok: false, auth: false, error: '審核金鑰不正確' });
+  }
+  const sh = sheet_();
+
+  if (d.action === 'adminList') {
+    const last = sh.getLastRow();
+    const rows = last < 2 ? [] : sh.getRange(2, 1, last - 1, COLUMNS.length).getValues().map(rowToObj_);
+    rows.reverse();
+    return json_({ ok: true, sheetUrl: ss_().getUrl(), statuses: Object.values(STATUS), jobs: rows.slice(0, 500) });
+  }
+
+  if (d.action === 'adminUpdate') {
+    if (Object.values(STATUS).indexOf(d.status) === -1) return json_({ ok: false, error: '狀態不正確' });
+    if (d.status === STATUS.REJECTED && !String(d.rejectReason || '').trim()) return json_({ ok: false, error: '退件請填寫原因' });
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const last = sh.getLastRow();
+      const ids = last < 2 ? [] : sh.getRange(2, colIndex_('id'), last - 1, 1).getValues().map(r => String(r[0]));
+      const i = ids.indexOf(String(d.id));
+      if (i === -1) return json_({ ok: false, error: '找不到這筆案件' });
+      const rowNum = i + 2;
+      if (d.rejectReason !== undefined) sh.getRange(rowNum, colIndex_('rejectReason')).setValue(clean_(d.rejectReason));
+      sh.getRange(rowNum, colIndex_('status')).setValue(d.status);
+      SpreadsheetApp.flush();
+      applyStatus_(sh, rowNum);
+      const r = rowToObj_(sh.getRange(rowNum, 1, 1, COLUMNS.length).getValues()[0]);
+      return json_({ ok: true, job: r });
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  return json_({ ok: false, error: 'unknown action' });
 }
 
 // ===== 每天自動把過期職缺標為已到期 =====
@@ -325,7 +382,7 @@ function notifyOffice_(r) {
         <tr><td>聯絡</td><td>${esc_(r.contactName)}｜${esc_(r.contactPhone)}｜${esc_(r.contactEmail)}</td></tr>
         <tr><td>系統提醒</td><td style="color:#c00">${esc_(r.flags || '無')}</td></tr>
       </table>
-      <p><a href="${url}">開啟試算表審核</a>（把「狀態」改成 已核准 或 退件）</p>
+      <p><a href="${CONFIG.BOARD_URL}admin.html">開啟審核頁</a>　｜　<a href="${url}">開啟試算表</a></p>
       <p style="color:#888">統編查詢：<a href="https://findbiz.nat.gov.tw/">經濟部商工登記公示資料查詢</a></p>`
   });
 }
