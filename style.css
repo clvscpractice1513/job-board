@@ -129,7 +129,14 @@ main { max-width: 1080px; margin: -46px auto 0; padding: 0 16px 60px; position: 
 .site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 40px; display: grid; gap: 4px; justify-items: center; }
 .site-footer .foot-logo { opacity: .9; margin-bottom: 4px; }
 .site-footer .copy { opacity: .7; margin-top: 4px; }
-.foot-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
+.foot-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.foot-contact a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--line); color: var(--navy-2); text-decoration: none;
+  font-size: 13.5px; font-weight: 500; transition: border-color .15s, box-shadow .15s;
+}
+.foot-contact a:hover { border-color: var(--navy-2); box-shadow: 0 2px 8px rgba(16,24,40,.08); }
+.foot-contact svg { flex: none; color: var(--accent); }
 
 @media (max-width: 600px) {
   .panel { padding: 16px; }
