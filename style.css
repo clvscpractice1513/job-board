@@ -1,0 +1,126 @@
+/* 就業機會卡系統 共用樣式 © 中壢高商實習處就業組 */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+:root {
+  --navy: #1d3557;
+  --navy-2: #2b4a75;
+  --ink: #1f2933;
+  --muted: #66707c;
+  --line: #e3e6ea;
+  --bg: #f6f4ef;
+  --card: #ffffff;
+  --accent: #e76f51;
+  --accent-soft: #fdebe5;
+  --green: #2a9d8f;
+  --green-soft: #e0f3f0;
+  --amber: #b7791f;
+  --amber-soft: #fdf3dc;
+  --red: #c0392b;
+  --red-soft: #fbe6e4;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.06);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.65;
+}
+a { color: var(--navy-2); }
+
+/* ---------- 頁首 ---------- */
+.site-header {
+  background: var(--navy);
+  color: #fff;
+  padding: 28px 20px 70px;
+  position: relative;
+  overflow: hidden;
+}
+.site-header::after {
+  content: '';
+  position: absolute; right: -60px; top: -60px;
+  width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(231,111,81,.35), transparent 70%);
+}
+.header-inner { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+.school { font-size: 14px; letter-spacing: .08em; opacity: .8; }
+.site-header h1 { margin: 6px 0 6px; font-size: clamp(26px, 5vw, 38px); font-weight: 900; letter-spacing: .02em; }
+.site-header p { margin: 0; opacity: .85; max-width: 640px; }
+.header-actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: none; border-radius: 999px; padding: 10px 20px;
+  font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none;
+  transition: transform .1s, box-shadow .15s, background .15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { box-shadow: 0 4px 14px rgba(231,111,81,.45); }
+.btn-ghost { background: rgba(255,255,255,.12); color: #fff; }
+.btn-ghost:hover { background: rgba(255,255,255,.2); }
+.btn-navy { background: var(--navy); color: #fff; }
+.btn-line { background: #fff; color: var(--navy); border: 1.5px solid var(--line); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+main { max-width: 1080px; margin: -46px auto 0; padding: 0 16px 60px; position: relative; z-index: 2; }
+
+.panel {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 22px; margin-bottom: 18px;
+}
+
+.demo-banner {
+  background: var(--amber-soft); color: var(--amber); border-radius: 10px;
+  padding: 10px 14px; font-size: 14px; margin-bottom: 14px; font-weight: 500;
+}
+
+/* ---------- 職缺卡片 ---------- */
+.job-card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 20px; display: flex; flex-direction: column; gap: 10px;
+  border-top: 4px solid var(--navy);
+}
+.job-card.alumni { border-top-color: var(--accent); }
+.job-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.job-title { font-size: 20px; font-weight: 900; margin: 0; line-height: 1.35; }
+.job-company { color: var(--muted); font-weight: 500; margin-top: 2px; }
+.job-pay { font-size: 18px; font-weight: 900; color: var(--accent); white-space: nowrap; text-align: right; }
+.job-pay small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 12.5px; font-weight: 500; padding: 3px 10px; border-radius: 999px;
+  background: #eef1f5; color: var(--navy-2);
+}
+.tag.accent { background: var(--accent-soft); color: var(--accent); }
+.tag.green { background: var(--green-soft); color: var(--green); }
+.job-meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 14.5px; }
+.job-meta dt { color: var(--muted); }
+.job-meta dd { margin: 0; }
+.job-section h4 { margin: 6px 0 2px; font-size: 13.5px; color: var(--muted); font-weight: 700; }
+.job-section ul { margin: 0; padding-left: 20px; }
+.job-section p { margin: 0; white-space: pre-line; }
+.job-details { display: none; flex-direction: column; gap: 6px; }
+.job-card.open .job-details { display: flex; }
+.job-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border-top: 1px dashed var(--line); padding-top: 10px; margin-top: auto; font-size: 13px; color: var(--muted);
+}
+.toggle-btn { background: none; border: none; color: var(--navy-2); font: inherit; font-weight: 700; cursor: pointer; padding: 4px 0; white-space: nowrap; }
+.apply-box {
+  background: var(--green-soft); border-radius: 10px; padding: 10px 12px; font-size: 14.5px;
+}
+.apply-box b { color: var(--green); }
+
+/* ---------- 頁尾 ---------- */
+.site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 40px; }
+
+@media (max-width: 600px) {
+  .panel { padding: 16px; }
+  .job-top { flex-direction: column; }
+  .job-pay { text-align: left; }
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>徵才資訊｜中壢高商實習處</title>
+<meta name="description" content="中壢高商實習處公告之企業與校友徵才資訊">
+<link rel="stylesheet" href="style.css">
+<style>
+  .filters { display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; gap: 10px; align-items: center; }
+  .filters input, .filters select {
+    width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  .filters input:focus, .filters select:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(43,74,117,.15); }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .quick button {
+    font: inherit; font-size: 13.5px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  .quick button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .count { color: var(--muted); font-size: 14px; margin: 4px 4px 12px; }
+  .jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
+  .empty .big { font-size: 46px; }
+  .skeleton { height: 180px; border-radius: var(--radius); background: linear-gradient(90deg, #ecebe6 25%, #f5f4f0 50%, #ecebe6 75%); background-size: 200% 100%; animation: sh 1.2s infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  .reminder { font-size: 13.5px; color: var(--muted); background: #fff; border-radius: 10px; padding: 12px 14px; margin-top: 22px; border: 1px dashed var(--line); }
+  @media (max-width: 760px) { .filters { grid-template-columns: 1fr 1fr; } .filters .kw { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="school">桃園市立中壢高商｜實習處</div>
+    <h1>壢商徵才資訊</h1>
+    <p>企業與校友提供的工作機會，經實習處審核後公告。找到有興趣的職缺，直接依「怎麼應徵」聯絡廠商！</p>
+    <div class="header-actions">
+      <a class="btn btn-accent" href="post.html">我是廠商／校友，我要徵才 →</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="demoBanner" class="demo-banner" hidden>示範模式：目前顯示的是範例職缺，連接後端後就會顯示真實資料。</div>
+
+  <section class="panel">
+    <div class="filters">
+      <input class="kw" type="search" id="kw" placeholder="🔍 搜尋職稱、公司、工作內容…" aria-label="搜尋">
+      <select id="fArea" aria-label="工作地點"><option value="">所有地區</option></select>
+      <select id="fType" aria-label="工作類型"><option value="">所有類型</option></select>
+      <select id="fSort" aria-label="排序">
+        <option value="new">最新公布</option>
+        <option value="pay">薪資高到低</option>
+        <option value="deadline">即將截止</option>
+      </select>
+    </div>
+    <div class="quick">
+      <button type="button" data-q="freshGrad">🎓 歡迎應屆畢業生</button>
+      <button type="button" data-q="students">📚 可配合在學生</button>
+      <button type="button" data-q="isAlumni">💛 校友企業</button>
+    </div>
+  </section>
+
+  <div class="count" id="count"></div>
+  <div class="jobs" id="jobs">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </div>
+
+  <div class="reminder">
+    🛡️ <b>求職安全提醒</b>：本校僅代為公告職缺，請同學自行評估。任何要求先繳保證金、訓練費，或要你交出存摺、提款卡、密碼的工作，都是詐騙！有疑問歡迎到行政大樓三樓實習處詢問。
+  </div>
+</main>
+
+<footer class="site-footer">© 中壢高商實習處就業組</footer>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const C = window.JOB_CONFIG;
+  const $ = id => document.getElementById(id);
+  let jobs = [];
+  const quick = new Set();
+
+  C.AREAS.forEach(a => $('fArea').insertAdjacentHTML('beforeend', `<option>${a}</option>`));
+  C.JOB_TYPES.forEach(t => $('fType').insertAdjacentHTML('beforeend', `<option>${t}</option>`));
+
+  // 換算成月薪方便排序
+  const monthly = j => {
+    const v = Number(j.payMax || j.payMin) || 0;
+    return { '時薪': v * 176, '日薪': v * 22 }[j.payType] || v;
+  };
+
+  function render() {
+    const kw = $('kw').value.trim().toLowerCase();
+    const area = $('fArea').value, type = $('fType').value, sort = $('fSort').value;
+    let list = jobs.filter(j =>
+      (!area || j.area === area) &&
+      (!type || j.jobType === type) &&
+      [...quick].every(k => JobUI.isYes(j[k])) &&
+      (!kw || [j.title, j.company, j.duties, j.requirements, j.benefits, j.area].join(' ').toLowerCase().includes(kw))
+    );
+    if (sort === 'pay') list.sort((a, b) => monthly(b) - monthly(a));
+    else if (sort === 'deadline') list.sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
+    else list.sort((a, b) => String(b.publishDate).localeCompare(String(a.publishDate)));
+
+    $('count').textContent = `共 ${list.length} 筆職缺` + (list.length !== jobs.length ? `（全部 ${jobs.length} 筆）` : '');
+    $('jobs').innerHTML = list.length ? list.map(j => JobUI.renderJobCard(j)).join('') :
+      `<div class="empty" style="grid-column:1/-1"><div class="big">🔎</div>${jobs.length ? '沒有符合條件的職缺，換個條件試試看！' : '目前沒有公告中的職缺，過幾天再來看看喔！'}</div>`;
+  }
+
+  $('jobs').addEventListener('click', e => {
+    const btn = e.target.closest('.toggle-btn');
+    if (!btn) return;
+    const card = btn.closest('.job-card');
+    card.classList.toggle('open');
+    btn.textContent = card.classList.contains('open') ? '收合 ▴' : '詳細內容 ▾';
+  });
+  ['kw', 'fArea', 'fType', 'fSort'].forEach(id => $(id).addEventListener('input', render));
+  document.querySelectorAll('.quick button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.q;
+    quick.has(k) ? quick.delete(k) : quick.add(k);
+    b.classList.toggle('on');
+    render();
+  }));
+
+  async function load() {
+    if (!C.API_URL) {
+      $('demoBanner').hidden = false;
+      jobs = DEMO_JOBS;
+      return render();
+    }
+    try {
+      const r = await fetch(C.API_URL + '?action=list');
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error);
+      jobs = res.jobs || [];
+      render();
+    } catch (err) {
+      $('jobs').innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="big">😵</div>職缺資料載入失敗，請重新整理頁面，或聯絡實習處（${C.OFFICE_EMAIL}）。</div>`;
+    }
+  }
+
+  // ---------- 示範資料（API_URL 留空時才會用到） ----------
+  const d = n => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
+  const DEMO_JOBS = [
+    { id: 'DEMO1', publishDate: d(-1), deadline: d(29), company: '範例會計師事務所', isAlumni: '是', alumniInfo: '會計科 92 年畢業',
+      contactName: '陳小姐', contactPhone: '03-0000000 #21', contactEmail: 'hr@example.com', area: '中壢區', workAddress: '',
+      title: '會計助理', jobType: '全職', headcount: '2', timeStart: '08:30', timeEnd: '17:30', timeNote: '週休二日',
+      payType: '月薪', payMin: '32000', payMax: '36000', payNegotiable: '否',
+      requirements: '高職以上畢業（應屆可）\n具丙級會計事務證照尤佳', duties: '帳務整理與憑證歸檔\n協助營業稅申報\n客戶資料建檔',
+      benefits: '勞健保、三節獎金、年終獎金', others: '', freshGrad: '是', students: '否', howToApply: '請將履歷寄至 hr@example.com，標題註明「應徵會計助理」' },
+    { id: 'DEMO2', publishDate: d(-3), deadline: d(5), company: '範例連鎖咖啡館 中壢店', isAlumni: '否',
+      contactName: '林店長', contactPhone: '0900-000-000', contactEmail: 'shop@example.com', area: '平鎮區', workAddress: '桃園市平鎮區（範例地址）',
+      title: '門市兼職夥伴', jobType: '兼職', headcount: '3', timeStart: '17:00', timeEnd: '22:00', timeNote: '排班制，週末可',
+      payType: '時薪', payMin: '200', payMax: '', payNegotiable: '否',
+      requirements: '可配合晚班或週末', duties: '飲品製作\n點餐結帳\n環境清潔',
+      benefits: '員工餐、員工折扣、勞健保', others: '', freshGrad: '是', students: '是', howToApply: '直接來電與林店長約面試時間' },
+    { id: 'DEMO3', publishDate: d(-6), deadline: d(40), company: '範例國際貿易股份有限公司', isAlumni: '否',
+      contactName: '張經理', contactPhone: '03-0000000', contactEmail: 'trade@example.com', area: '桃園區', workAddress: '',
+      title: '國貿業務助理', jobType: '全職', headcount: '1', timeStart: '09:00', timeEnd: '18:00', timeNote: '',
+      payType: '月薪', payMin: '35000', payMax: '40000', payNegotiable: '是',
+      requirements: '具英文書信能力\n熟悉 Word、Excel', duties: '報價單與出貨文件製作\n國外客戶 Email 聯繫\n訂單追蹤',
+      benefits: '勞健保、績效獎金、員工旅遊', others: '有國貿丙級證照者面試加分', freshGrad: '是', students: '否', howToApply: '請至公司官網填寫應徵表單，或來信 trade@example.com' }
+  ];
+
+  load();
+})();
+</script>
+</body>
+</html>

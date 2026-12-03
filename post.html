@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>填寫就業機會卡｜中壢高商實習處</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  .preview-col { position: sticky; top: 16px; }
+  .preview-col h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 700; }
+
+  .notice { background: #eef3fa; border-radius: 10px; padding: 12px 16px; font-size: 14.5px; color: var(--navy-2); }
+  .notice ol { margin: 4px 0 0; padding-left: 20px; }
+
+  fieldset { border: none; padding: 0; margin: 0; }
+  .step { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 18px; font-weight: 900; color: var(--navy); }
+  .step span { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .full { grid-column: 1 / -1; }
+  .field label.lbl { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 5px; }
+  .req::after { content: ' *'; color: var(--accent); }
+  .field small.help { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], input[type=time], select, textarea {
+    width: 100%; font: inherit; font-size: 15.5px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(43,74,117,.15); }
+  .invalid { border-color: var(--red) !important; background: #fffafa !important; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { cursor: pointer; }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips span { display: inline-block; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 500; font-size: 14.5px; background: #fff; }
+  .chips input:checked + span { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .chips input:focus-visible + span { box-shadow: 0 0 0 3px rgba(43,74,117,.25); }
+
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--navy); flex: none; }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .row .sep { flex: none; color: var(--muted); }
+
+  .hint { font-size: 13.5px; margin-top: 6px; padding: 6px 10px; border-radius: 8px; display: none; }
+  .hint.show { display: block; }
+  .hint.ok { background: var(--green-soft); color: var(--green); }
+  .hint.warn { background: var(--amber-soft); color: var(--amber); }
+  .hint.err { background: var(--red-soft); color: var(--red); }
+  .hint.info { background: #eef3fa; color: var(--navy-2); }
+
+  .hp { position: absolute; left: -9999px; }
+  .submit-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .error-list { background: var(--red-soft); color: var(--red); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; display: none; }
+  .error-list.show { display: block; }
+  .error-list ul { margin: 4px 0 0; padding-left: 20px; }
+
+  .done { text-align: center; padding: 40px 20px; }
+  .done .big { font-size: 54px; }
+  .done h2 { margin: 6px 0; color: var(--navy); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview-col { position: static; }
+  }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="school">桃園市立中壢高商｜實習處</div>
+    <h1>就業機會卡 線上填寫</h1>
+    <p>歡迎企業與校友提供職缺！填寫完成後，經實習處審核即公告於本校徵才資訊頁。</p>
+    <div class="header-actions"><a class="btn btn-ghost" href="index.html">← 回職缺列表</a></div>
+  </div>
+</header>
+
+<main>
+  <div id="demoBanner" class="demo-banner" hidden>示範模式：尚未連接後端，送出後不會真的寄出資料。</div>
+
+  <div class="layout" id="formWrap">
+    <form id="jobForm" novalidate>
+      <div class="panel notice">
+        <b>填寫前請留意</b>
+        <ol>
+          <li>本校僅代為公告，由學生／畢業生自行決定是否應徵，無法確保能找到合適人選。</li>
+          <li>請盡量詳細填寫工作內容與待遇，學生會更有興趣喔！</li>
+          <li>聯絡人、電話、Email 與應徵方式會公開在職缺頁，方便學生聯繫。</li>
+        </ol>
+      </div>
+
+      <!-- 1 公司資料 -->
+      <fieldset class="panel">
+        <h2 class="step"><span>1</span>公司資料</h2>
+        <div class="grid">
+          <div class="field full">
+            <label class="lbl req" for="company">公司／單位名稱</label>
+            <input type="text" id="company" name="company" maxlength="60" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label class="lbl req" for="taxId">統一編號</label>
+            <input type="text" id="taxId" name="taxId" inputmode="numeric" maxlength="8" placeholder="8 位數字">
+            <div class="hint" id="taxHint"></div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="companyAddress">公司地址</label>
+            <input type="text" id="companyAddress" name="companyAddress" maxlength="100">
+          </div>
+          <div class="field full">
+            <span class="lbl" style="font-weight:700;font-size:14.5px">負責人或聯絡人是壢商校友嗎？</span>
+            <div class="chips" style="margin-top:6px">
+              <label><input type="radio" name="isAlumni" value="否" checked><span>不是</span></label>
+              <label><input type="radio" name="isAlumni" value="是"><span>是，我是壢商校友 🎓</span></label>
+            </div>
+          </div>
+          <div class="field full" id="alumniField" hidden>
+            <label class="lbl" for="alumniInfo">畢業科別與年度</label>
+            <input type="text" id="alumniInfo" name="alumniInfo" maxlength="40" placeholder="例：國貿科 95 年畢業">
+            <small class="help">職缺會標示「壢商校友企業」，學弟妹看到會更有親切感。</small>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 2 職缺內容 -->
+      <fieldset class="panel">
+        <h2 class="step"><span>2</span>職缺內容</h2>
+        <div class="grid">
+          <div class="field">
+            <label class="lbl req" for="title">職稱</label>
+            <input type="text" id="title" name="title" maxlength="40" placeholder="例：門市銷售人員">
+          </div>
+          <div class="field">
+            <label class="lbl req" for="headcount">需求人數</label>
+            <input type="number" id="headcount" name="headcount" min="1" max="99" value="1">
+          </div>
+          <div class="field full">
+            <span class="lbl req" style="font-weight:700;font-size:14.5px">工作類型</span>
+            <div class="chips" id="jobTypeChips" style="margin-top:6px"></div>
+          </div>
+          <div class="field">
+            <label class="lbl req" for="area">工作地點區域</label>
+            <select id="area" name="area"><option value="">請選擇</option></select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="workAddress">工作地址</label>
+            <input type="text" id="workAddress" name="workAddress" maxlength="100" placeholder="與公司地址不同時填寫">
+          </div>
+          <div class="field">
+            <label class="lbl" for="timeStart">工作時間</label>
+            <div class="row">
+              <input type="time" id="timeStart" name="timeStart" aria-label="開始時間">
+              <span class="sep">至</span>
+              <input type="time" id="timeEnd" name="timeEnd" aria-label="結束時間">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="timeNote">時間備註</label>
+            <input type="text" id="timeNote" name="timeNote" maxlength="60" placeholder="例：週休二日、排班制、寒暑假可">
+          </div>
+          <div class="field full">
+            <label class="lbl req" for="duties">工作內容</label>
+            <textarea id="duties" name="duties" maxlength="800" placeholder="一行寫一項，例：&#10;門市商品銷售與結帳&#10;商品上架與庫存整理"></textarea>
+          </div>
+          <div class="field full">
+            <label class="lbl" for="requirements">雇用條件</label>
+            <textarea id="requirements" name="requirements" maxlength="600" placeholder="一行寫一項，例：&#10;高職以上畢業（應屆可）&#10;具 Excel 基本操作能力"></textarea>
+            <div class="hint" id="reqHint"></div>
+          </div>
+          <div class="field full" style="display:grid;gap:8px">
+            <label class="check"><input type="checkbox" name="freshGrad"> 歡迎應屆畢業生</label>
+            <label class="check"><input type="checkbox" name="students"> 可配合在學生上課時間（兼讀）</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 3 薪資福利 -->
+      <fieldset class="panel">
+        <h2 class="step"><span>3</span>薪資與福利</h2>
+        <div class="grid">
+          <div class="field full">
+            <span class="lbl req" style="font-weight:700;font-size:14.5px">薪資類型</span>
+            <div class="chips" style="margin-top:6px">
+              <label><input type="radio" name="payType" value="月薪" checked><span>月薪</span></label>
+              <label><input type="radio" name="payType" value="時薪"><span>時薪</span></label>
+              <label><input type="radio" name="payType" value="日薪"><span>日薪</span></label>
+              <label><input type="radio" name="payType" value="論件計酬"><span>論件計酬</span></label>
+            </div>
+          </div>
+          <div class="field full">
+            <label class="lbl req" for="payMin">薪資範圍（元）</label>
+            <div class="row">
+              <input type="number" id="payMin" name="payMin" min="0" step="1" placeholder="最低">
+              <span class="sep">～</span>
+              <input type="number" id="payMax" name="payMax" min="0" step="1" placeholder="最高（可不填）">
+            </div>
+            <label class="check" style="margin-top:8px"><input type="checkbox" name="payNegotiable"> 另可依能力面議</label>
+            <div class="hint" id="payHint"></div>
+          </div>
+          <div class="field full">
+            <label class="lbl" for="benefits">待遇福利</label>
+            <textarea id="benefits" name="benefits" maxlength="600" placeholder="例：勞健保、年終獎金、員工旅遊、供餐"></textarea>
+          </div>
+          <div class="field full">
+            <label class="lbl" for="others">其他說明</label>
+            <textarea id="others" name="others" maxlength="600" style="min-height:70px"></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 4 聯絡與應徵 -->
+      <fieldset class="panel">
+        <h2 class="step"><span>4</span>聯絡與應徵方式</h2>
+        <div class="grid">
+          <div class="field">
+            <label class="lbl req" for="contactName">聯絡人</label>
+            <input type="text" id="contactName" name="contactName" maxlength="30" placeholder="例：王小姐" autocomplete="name">
+          </div>
+          <div class="field">
+            <label class="lbl req" for="contactPhone">聯絡電話</label>
+            <input type="tel" id="contactPhone" name="contactPhone" maxlength="30" placeholder="例：03-1234567 #12" autocomplete="tel">
+          </div>
+          <div class="field full">
+            <label class="lbl req" for="contactEmail">聯絡 Email</label>
+            <input type="email" id="contactEmail" name="contactEmail" maxlength="80" autocomplete="email">
+            <small class="help">審核結果會寄到這個信箱。</small>
+          </div>
+          <div class="field full">
+            <label class="lbl req" for="howToApply">應徵方式</label>
+            <textarea id="howToApply" name="howToApply" maxlength="300" style="min-height:70px" placeholder="例：請將履歷寄至 hr@example.com，標題註明「應徵門市人員」"></textarea>
+            <div class="hint" id="applyHint"></div>
+          </div>
+          <div class="field">
+            <label class="lbl req" for="deadline">刊登至</label>
+            <input type="date" id="deadline" name="deadline">
+            <small class="help" id="deadlineHelp"></small>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- 5 聲明 -->
+      <div class="panel">
+        <label class="check"><input type="checkbox" id="agree" name="agree">
+          <span>本公司確認以上資料屬實，職缺內容符合勞動相關法令，並同意將職缺與聯絡資訊公告於中壢高商徵才資訊頁。若所填統一編號與公司不符，實習處得不予公告。</span>
+        </label>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="error-list" id="errorList" style="margin-top:14px"></div>
+        <div class="submit-bar" style="margin-top:16px">
+          <button class="btn btn-accent" type="submit" id="submitBtn">送出就業機會卡</button>
+          <span style="color:var(--muted);font-size:13.5px">問題請洽實習處 <span id="officeContact"></span></span>
+        </div>
+      </div>
+    </form>
+
+    <aside class="preview-col">
+      <h3>👀 學生看到的樣子（即時預覽）</h3>
+      <div id="preview"></div>
+    </aside>
+  </div>
+
+  <div class="panel done" id="donePanel" hidden>
+    <div class="big">📮</div>
+    <h2>已收到您的就業機會卡！</h2>
+    <p>案件編號 <b id="doneId"></b><br>實習處審核後會公告，並以 Email 通知結果。<br>感謝您提供學生工作機會 🙏</p>
+    <div class="header-actions" style="justify-content:center">
+      <a class="btn btn-navy" href="index.html">看看職缺列表</a>
+      <a class="btn btn-line" href="post.html">再填一筆職缺</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">© 中壢高商實習處就業組</footer>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const C = window.JOB_CONFIG;
+  const $ = id => document.getElementById(id);
+  const form = $('jobForm');
+
+  if (!C.API_URL) $('demoBanner').hidden = false;
+  $('officeContact').innerHTML = C.OFFICE_PHONE + '｜<a href="mailto:' + C.OFFICE_EMAIL + '">' + C.OFFICE_EMAIL + '</a>';
+
+  // 下拉與選項
+  C.AREAS.forEach(a => $('area').insertAdjacentHTML('beforeend', `<option>${a}</option>`));
+  $('jobTypeChips').innerHTML = C.JOB_TYPES.map((t, i) =>
+    `<label><input type="radio" name="jobType" value="${t}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('');
+
+  // 刊登日期
+  const ymd = d => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
+  const today = ymd(new Date());
+  const maxDay = ymd(new Date(Date.now() + C.MAX_POST_DAYS * 864e5));
+  $('deadline').min = today;
+  $('deadline').max = maxDay;
+  $('deadline').value = ymd(new Date(Date.now() + C.DEFAULT_POST_DAYS * 864e5));
+  $('deadlineHelp').textContent = '最長可刊登 ' + C.MAX_POST_DAYS + ' 天，到期自動下架。';
+
+  // 校友欄位
+  form.querySelectorAll('input[name=isAlumni]').forEach(r => r.addEventListener('change', () => {
+    $('alumniField').hidden = getData().isAlumni !== '是';
+  }));
+
+  function getData() {
+    const d = {};
+    form.querySelectorAll('input, select, textarea').forEach(el => {
+      if (!el.name) return;
+      if (el.type === 'checkbox') d[el.name] = el.checked;
+      else if (el.type === 'radio') { if (el.checked) d[el.name] = el.value; }
+      else d[el.name] = el.value.trim();
+    });
+    return d;
+  }
+
+  // ---------- 即時檢查 ----------
+  function isValidTaxId(id) {
+    if (!/^\d{8}$/.test(id)) return false;
+    const w = [1, 2, 1, 2, 1, 2, 4, 1];
+    let sum = 0;
+    for (let i = 0; i < 8; i++) { const p = +id[i] * w[i]; sum += Math.floor(p / 10) + (p % 10); }
+    return sum % 5 === 0 || (id[6] === '7' && (sum + 1) % 5 === 0);
+  }
+
+  function hint(el, type, html) {
+    el.className = 'hint' + (type ? ' show ' + type : '');
+    el.innerHTML = html || '';
+  }
+
+  const DISC = ['限男', '限女', '男性', '女性', '歲以下', '歲以上', '未婚', '已婚', '身高', '體重', '外貌', '五官端正', '相貌', '血型', '星座'];
+  const SCAM = ['保證金', '押金', '代辦費', '訓練費', '服裝費', '存摺', '提款卡', '金融卡', '帳戶', '網路銀行'];
+
+  function check(d) {
+    const errors = [], fieldErr = new Set();
+
+    // 統編
+    if (!d.taxId) hint($('taxHint'), '', '');
+    else if (isValidTaxId(d.taxId)) hint($('taxHint'), 'ok', '✓ 統一編號格式正確');
+    else { hint($('taxHint'), 'err', '✗ 統一編號格式不正確，請再確認'); errors.push('統一編號格式不正確'); fieldErr.add('taxId'); }
+
+    // 薪資
+    const min = Number(d.payMin), max = Number(d.payMax);
+    const payMsgs = [];
+    let payLevel = '';
+    if (d.payMin) {
+      if (d.payType === '月薪' && min < C.MIN_MONTHLY_WAGE) {
+        payMsgs.push(`✗ 月薪不得低於基本工資 ${C.MIN_MONTHLY_WAGE.toLocaleString()} 元`); payLevel = 'err';
+        errors.push('月薪低於基本工資'); fieldErr.add('payMin');
+      } else if (d.payType === '時薪' && min < C.MIN_HOURLY_WAGE) {
+        payMsgs.push(`✗ 時薪不得低於基本工資 ${C.MIN_HOURLY_WAGE} 元`); payLevel = 'err';
+        errors.push('時薪低於基本工資'); fieldErr.add('payMin');
+      }
+      if (d.payMax && max < min) {
+        payMsgs.push('✗ 最高薪資不可小於最低薪資'); payLevel = 'err'; errors.push('薪資上下限顛倒'); fieldErr.add('payMax');
+      }
+      if (!payLevel && d.payType === '月薪' && (max || min) < C.DISCLOSE_THRESHOLD) {
+        if (d.payMax && max - min > 5000) {
+          payMsgs.push('⚠ 依勞動部指導原則，月薪 4 萬元以下的薪資區間以不超過 5,000 元為宜'); payLevel = 'warn';
+        } else {
+          payMsgs.push('✓ 已公開薪資範圍，符合就業服務法規定（月薪 4 萬元以下不得只寫面議）'); payLevel = 'ok';
+        }
+      }
+      if (!payLevel) { payMsgs.push('✓ 薪資資訊完整'); payLevel = 'ok'; }
+    }
+    hint($('payHint'), payLevel, payMsgs.join('<br>'));
+
+    // 雇用條件：就業歧視提醒
+    const disc = DISC.filter(w => (d.requirements || '').includes(w));
+    hint($('reqHint'), disc.length ? 'warn' : '',
+      disc.length ? `⚠ 「${disc.join('、')}」可能涉及就業服務法禁止的就業歧視（性別、年齡、婚姻、容貌等），建議改寫成與工作能力相關的條件。` : '');
+
+    // 應徵方式：防詐提醒
+    const all = [d.duties, d.requirements, d.benefits, d.others, d.howToApply].join(' ');
+    const scam = SCAM.filter(w => all.includes(w));
+    hint($('applyHint'), scam.length ? 'warn' : '',
+      scam.length ? `⚠ 內容出現「${scam.join('、')}」，徵才時向求職者收費或要求提供存摺、提款卡是常見詐騙手法，實習處審核時會特別確認。` : '');
+
+    return { errors, fieldErr };
+  }
+
+  // ---------- 預覽 ----------
+  function renderPreview() {
+    const d = getData();
+    check(d);
+    d.publishDate = today;
+    $('preview').innerHTML = JobUI.renderJobCard(d, { open: true, noToggle: true });
+  }
+  form.addEventListener('input', renderPreview);
+  form.addEventListener('change', renderPreview);
+  renderPreview();
+
+  // ---------- 送出 ----------
+  const REQUIRED = { company: '公司名稱', taxId: '統一編號', title: '職稱', headcount: '需求人數', area: '工作地點區域',
+    duties: '工作內容', payMin: '薪資', contactName: '聯絡人', contactPhone: '聯絡電話', contactEmail: 'Email',
+    howToApply: '應徵方式', deadline: '刊登日期' };
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = getData();
+    const { errors, fieldErr } = check(d);
+
+    Object.keys(REQUIRED).forEach(k => { if (!d[k]) { errors.unshift('請填寫「' + REQUIRED[k] + '」'); fieldErr.add(k); } });
+    if (d.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contactEmail)) { errors.push('Email 格式不正確'); fieldErr.add('contactEmail'); }
+    if (d.deadline && (d.deadline < today || d.deadline > maxDay)) { errors.push('刊登日期需在今天到 ' + maxDay + ' 之間'); fieldErr.add('deadline'); }
+    if (!d.agree) errors.push('請勾選最下方的確認聲明');
+
+    form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+    fieldErr.forEach(k => { const el = form.elements[k]; if (el && el.classList) el.classList.add('invalid'); });
+
+    const box = $('errorList');
+    if (errors.length) {
+      box.innerHTML = '<b>還有幾個地方需要修正：</b><ul>' + errors.map(x => '<li>' + JobUI.esc(x) + '</li>').join('') + '</ul>';
+      box.classList.add('show');
+      const first = form.querySelector('.invalid');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    box.classList.remove('show');
+
+    const btn = $('submitBtn');
+    btn.disabled = true; btn.textContent = '送出中…';
+    try {
+      let res;
+      if (!C.API_URL) {
+        await new Promise(r => setTimeout(r, 700));
+        res = { ok: true, id: 'DEMO-001' };
+      } else {
+        const r = await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+        res = await r.json();
+      }
+      if (!res.ok) throw new Error(res.error || '送出失敗');
+      $('doneId').textContent = res.id;
+      $('formWrap').hidden = true;
+      $('donePanel').hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      box.innerHTML = '<b>送出失敗：</b>' + JobUI.esc(err.message).replace(/\n/g, '<br>') + '<br>請稍後再試，或來信 ' + C.OFFICE_EMAIL;
+      box.classList.add('show');
+      btn.disabled = false; btn.textContent = '送出就業機會卡';
+    }
+  });
+})();
+</script>
+</body>
+</html>
