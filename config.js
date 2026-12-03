@@ -15,7 +15,6 @@ window.JOB_CONFIG = {
   MAX_POST_DAYS: 90,         // 刊登最長天數
   DEFAULT_POST_DAYS: 30,     // 預設刊登天數
 
-  OFFICE_EMAIL: 'practice1513@clvsc.tyc.edu.tw',
   OFFICE_UNIT: '實習處就業組',
   OFFICE_PHONE: '03-4929871 分機 1513',
 
