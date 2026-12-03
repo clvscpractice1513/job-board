@@ -126,20 +126,25 @@ main { max-width: 1080px; margin: -46px auto 0; padding: 0 16px 60px; position: 
 .nowrap { white-space: nowrap; }
 
 /* ---------- 頁尾 ---------- */
-.site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 40px; display: grid; gap: 4px; justify-items: center; }
-.site-footer .foot-logo { opacity: .9; margin-bottom: 4px; }
-.site-footer .copy { opacity: .7; margin-top: 4px; }
-.foot-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.foot-contact a {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; line-height: 1;
-  background: #fff; border: 1px solid var(--line); color: var(--navy-2); text-decoration: none;
-  font-size: 13.5px; font-weight: 500; transition: border-color .15s, box-shadow .15s;
+.site-footer { color: var(--muted); font-size: 13.5px; padding: 0 16px 36px; }
+.site-footer .copy { text-align: center; opacity: .8; padding-top: 18px; border-top: 1px solid var(--line); max-width: 1080px; margin: 0 auto; }
+.foot-inner {
+  max-width: 1080px; margin: 0 auto; padding-top: 20px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; gap: 14px;
 }
-.foot-contact a:hover { border-color: var(--navy-2); box-shadow: 0 2px 8px rgba(16,24,40,.08); }
-.foot-contact svg { flex: none; display: block; color: var(--accent); }
-.foot-contact a span { line-height: 1.2; }
+.foot-logo { width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 1px solid var(--line); padding: 1px; flex: none; }
+.foot-text { line-height: 1.6; }
+.foot-unit { color: var(--ink); font-weight: 700; }
+.foot-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0; row-gap: 2px; }
+.foot-line .fi { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--muted); text-decoration: none; }
+.foot-line .fi + .fi::before { content: '·'; margin: 0 10px; color: #b5bcc5; }
+.foot-line a.fi { color: var(--muted); }
+.foot-line a.fi:hover { color: var(--navy-2); text-decoration: underline; }
+.foot-line svg { display: block; flex: none; }
 
 @media (max-width: 600px) {
+  .foot-line { column-gap: 14px; }
+  .foot-line .fi + .fi::before { content: none; }
   .panel { padding: 16px; }
   .job-top { flex-direction: column; }
   .job-pay { text-align: left; }
