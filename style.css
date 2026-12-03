@@ -47,8 +47,11 @@ a { color: var(--navy-2); }
   background: radial-gradient(circle, rgba(231,111,81,.35), transparent 70%);
 }
 .header-inner { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
-.school { font-size: 14px; letter-spacing: .08em; opacity: .8; }
-.site-header h1 { margin: 6px 0 6px; font-size: clamp(26px, 5vw, 38px); font-weight: 900; letter-spacing: .02em; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 64px; height: 64px; border-radius: 50%; background: #fff; padding: 2px; box-shadow: 0 2px 8px rgba(0,0,0,.25); flex: none; }
+.school { font-size: 15px; font-weight: 700; letter-spacing: .06em; }
+.school-sub { font-size: 12.5px; opacity: .75; letter-spacing: .02em; }
+.site-header h1 { margin: 14px 0 6px; font-size: clamp(26px, 5vw, 38px); font-weight: 900; letter-spacing: .02em; }
 .site-header p { margin: 0; opacity: .85; max-width: 640px; }
 .header-actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -117,7 +120,9 @@ main { max-width: 1080px; margin: -46px auto 0; padding: 0 16px 60px; position: 
 .apply-box b { color: var(--green); }
 
 /* ---------- 頁尾 ---------- */
-.site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 40px; }
+.site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 40px; display: grid; gap: 4px; justify-items: center; }
+.site-footer .foot-logo { opacity: .9; margin-bottom: 4px; }
+.site-footer .copy { opacity: .7; margin-top: 4px; }
 
 @media (max-width: 600px) {
   .panel { padding: 16px; }
