@@ -11,7 +11,7 @@
 <style>
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
   .preview-col { position: sticky; top: 16px; }
-  .preview-col h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 700; }
+  .preview-col > h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 700; }
 
   .notice { background: #eef3fa; border-radius: 10px; padding: 12px 16px; font-size: 14.5px; color: var(--navy-2); }
   .notice ol { margin: 4px 0 0; padding-left: 20px; }
@@ -76,7 +76,7 @@
   <div class="header-inner">
     <div class="brand"><img src="img/logo.png" alt="桃園市立中壢高商校徽" width="56" height="56"><div><div class="school">桃園市立中壢高級商業職業學校</div><div class="school-sub">實習處｜Zhong Li Commercial Senior High School</div></div></div>
     <h1>就業機會卡 線上填寫</h1>
-    <p>歡迎企業與校友提供職缺！填寫完成後，經實習處審核即公告於本校徵才資訊頁。</p>
+    <p>歡迎企業與校友提供職缺！<br><span class="ph">填寫完成後，</span><span class="ph">經實習處審核即公告於本校徵才資訊頁。</span></p>
     <div class="header-actions"><a class="btn btn-ghost" href="index.html">← 回職缺列表</a></div>
   </div>
 </header>
@@ -252,7 +252,7 @@
         <div class="error-list" id="errorList" style="margin-top:14px"></div>
         <div class="submit-bar" style="margin-top:16px">
           <button class="btn btn-accent" type="submit" id="submitBtn">送出就業機會卡</button>
-          <span style="color:var(--muted);font-size:13.5px">問題請洽實習處 <span id="officeContact"></span></span>
+          <span style="color:var(--muted);font-size:13.5px" id="officeContact"></span>
         </div>
       </div>
     </form>
@@ -276,9 +276,8 @@
 
 <footer class="site-footer">
   <img src="img/logo.png" alt="" width="40" height="40" class="foot-logo">
-  <div>本服務由 <b>桃園市立中壢高商 實習處</b> 維運</div>
-  <div>聯絡：分機 1513｜<a href="mailto:practice1513@clvsc.tyc.edu.tw">practice1513@clvsc.tyc.edu.tw</a>｜<a href="https://www.clvsc.tyc.edu.tw/" target="_blank" rel="noopener">學校官網</a></div>
-  <div class="copy">© 中壢高商實習處就業組</div>
+  <div><b>© 2026 桃園市立中壢高商 實習處就業組</b></div>
+  <div class="foot-contact"><span class="nowrap">電話 <a href="tel:034929871,1513">03-4929871 分機 1513</a></span><span class="nowrap"><a href="mailto:practice1513@clvsc.tyc.edu.tw">practice1513@clvsc.tyc.edu.tw</a></span><span class="nowrap"><a href="https://www.clvsc.tyc.edu.tw/" target="_blank" rel="noopener">學校官網</a></span></div>
 </footer>
 
 <script src="config.js"></script>
@@ -290,7 +289,7 @@
   const form = $('jobForm');
 
   if (!C.API_URL) $('demoBanner').hidden = false;
-  $('officeContact').innerHTML = C.OFFICE_PHONE + '｜<a href="mailto:' + C.OFFICE_EMAIL + '">' + C.OFFICE_EMAIL + '</a>';
+  $('officeContact').innerHTML = '填寫問題請洽' + C.OFFICE_UNIT + ' <span class="nowrap">' + C.OFFICE_PHONE + '</span>｜<a href="mailto:' + C.OFFICE_EMAIL + '">' + C.OFFICE_EMAIL + '</a>';
 
   // 下拉與選項
   C.AREAS.forEach(a => $('area').insertAdjacentHTML('beforeend', `<option>${a}</option>`));
@@ -352,12 +351,13 @@
     const payMsgs = [];
     let payLevel = '';
     if (d.payMin) {
-      if (d.payType === '月薪' && min < C.MIN_MONTHLY_WAGE) {
-        payMsgs.push(`✗ 月薪不得低於基本工資 ${C.MIN_MONTHLY_WAGE.toLocaleString()} 元`); payLevel = 'err';
-        errors.push('月薪低於基本工資'); fieldErr.add('payMin');
-      } else if (d.payType === '時薪' && min < C.MIN_HOURLY_WAGE) {
-        payMsgs.push(`✗ 時薪不得低於基本工資 ${C.MIN_HOURLY_WAGE} 元`); payLevel = 'err';
-        errors.push('時薪低於基本工資'); fieldErr.add('payMin');
+      const { cur, next } = JobUI.wageAt(today);
+      const field = { '月薪': 'monthly', '時薪': 'hourly' }[d.payType];
+      if (field && min < cur[field]) {
+        payMsgs.push(`✗ ${d.payType}不得低於最低工資 ${cur[field].toLocaleString()} 元`); payLevel = 'err';
+        errors.push(d.payType + '低於最低工資'); fieldErr.add('payMin');
+      } else if (field && next && d.deadline >= next.from && min < next[field]) {
+        payMsgs.push(`⚠ ${next.from.slice(0, 4)} 年 ${+next.from.slice(5, 7)} 月 ${+next.from.slice(8)} 日起最低工資調整為${d.payType} ${next[field].toLocaleString()} 元，刊登期間會跨過調整日，屆時請依新標準給薪`); payLevel = 'warn';
       }
       if (d.payMax && max < min) {
         payMsgs.push('✗ 最高薪資不可小於最低薪資'); payLevel = 'err'; errors.push('薪資上下限顛倒'); fieldErr.add('payMax');
@@ -440,8 +440,9 @@
       if (!res.ok) throw new Error(res.error || '送出失敗');
       $('doneId').textContent = res.id;
       $('formWrap').hidden = true;
+      $('demoBanner').hidden = true;
       $('donePanel').hidden = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('donePanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (err) {
       box.innerHTML = '<b>送出失敗：</b>' + JobUI.esc(err.message).replace(/\n/g, '<br>') + '<br>請稍後再試，或來信 ' + C.OFFICE_EMAIL;
       box.classList.add('show');

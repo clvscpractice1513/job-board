@@ -16,13 +16,16 @@ const CONFIG = {
   SPREADSHEET_ID: '1_b2XNwiHm1inmFkIsqf3yUmx01hLEbkf_q6pzJcHIcE', // 就業機會卡系統 試算表
   SHEET_NAME: '職缺',
   NOTIFY_EMAIL: 'practice1513@clvsc.tyc.edu.tw', // 新案件通知寄給誰
-  OFFICE_NAME: '桃園市立中壢高商 實習處',
-  OFFICE_PHONE: '學校總機 分機 1513', // ← 可改成完整電話
+  OFFICE_NAME: '桃園市立中壢高商 實習處就業組',
+  OFFICE_PHONE: '電話 03-4929871 分機 1513',
   BOARD_URL: 'https://clvscpractice1513.github.io/job-board/', // 職缺牆網址（部署後改成實際網址）
 
   // 薪資規定（法規調整時改這裡，前端 config.js 也要同步）
-  MIN_MONTHLY_WAGE: 29500,   // 每月基本工資
-  MIN_HOURLY_WAGE: 196,      // 每小時基本工資
+  // 最低工資（依生效日排列；調整時在最後加一行）
+  WAGE_SCHEDULE: [
+    { from: '2026-01-01', monthly: 29500, hourly: 196 },
+    { from: '2027-01-01', monthly: 30900, hourly: 205 }
+  ],
   DISCLOSE_THRESHOLD: 40000, // 經常性薪資未達此數不得寫「面議」（就業服務法第5條第2項第6款）
   MAX_POST_DAYS: 90          // 刊登最長天數
 };
@@ -328,8 +331,9 @@ function validate_(d) {
 
   const min = Number(d.payMin), max = Number(d.payMax || d.payMin);
   if (d.payMin && (isNaN(min) || min <= 0)) err.push('薪資請填數字');
-  if (d.payType === '月薪' && min && min < CONFIG.MIN_MONTHLY_WAGE) err.push('月薪不得低於基本工資 ' + CONFIG.MIN_MONTHLY_WAGE + ' 元');
-  if (d.payType === '時薪' && min && min < CONFIG.MIN_HOURLY_WAGE) err.push('時薪不得低於基本工資 ' + CONFIG.MIN_HOURLY_WAGE + ' 元');
+  const wf = { '月薪': 'monthly', '時薪': 'hourly' }[d.payType];
+  const wage = wageAt_(today_());
+  if (wf && min && min < wage.cur[wf]) err.push(d.payType + '不得低於最低工資 ' + wage.cur[wf] + ' 元');
   if (max && max < min) err.push('薪資上限不可小於下限');
 
   const today = today_();
@@ -365,6 +369,11 @@ function reviewFlags_(d) {
   const max = Number(d.payMax), min = Number(d.payMin);
   if (max && min && max - min > 5000 && d.payType === '月薪') flags.push('薪資區間超過 5,000 元');
   if (d.howToApply && /line|賴/i.test(d.howToApply)) flags.push('應徵方式使用 LINE，請留意');
+  const wf = { '月薪': 'monthly', '時薪': 'hourly' }[d.payType];
+  const wage = wageAt_(today_());
+  if (wf && wage.next && d.deadline >= wage.next.from && min < wage.next[wf]) {
+    flags.push('刊登期間跨過 ' + wage.next.from + ' 最低工資調整，' + d.payType + ' ' + min + ' 低於新標準 ' + wage.next[wf]);
+  }
   return flags;
 }
 
@@ -411,6 +420,12 @@ function sheet_() {
   const sh = ss_().getSheetByName(CONFIG.SHEET_NAME);
   if (!sh) throw new Error('找不到「' + CONFIG.SHEET_NAME + '」工作表，請先執行初始化');
   return sh;
+}
+function wageAt_(date) {
+  const list = CONFIG.WAGE_SCHEDULE;
+  let cur = list[0], next = null;
+  list.forEach((w, i) => { if (w.from <= date) { cur = w; next = list[i + 1] || null; } });
+  return { cur, next };
 }
 function ss_() { return SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID); }
 function colIndex_(key) { return COLUMNS.findIndex(c => c[0] === key) + 1; }

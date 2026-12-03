@@ -59,10 +59,10 @@
         <div class="job-pay">${esc(pay.main || pay)}<small>${esc(pay.unit || '')}</small></div>
       </div>
       <div class="tags">${tags}</div>
-      <dl class="job-meta">
+      ${time || j.timeNote || j.workAddress ? `<dl class="job-meta">
         ${time || j.timeNote ? `<dt>時間</dt><dd>${esc(time)}${time && j.timeNote ? '，' : ''}${esc(j.timeNote)}</dd>` : ''}
         ${j.workAddress ? `<dt>地點</dt><dd>${esc(j.workAddress)}</dd>` : ''}
-      </dl>
+      </dl>` : ''}
       <div class="job-details">
         ${sec('工作內容', list(j.duties))}
         ${sec('雇用條件', list(j.requirements))}
@@ -70,7 +70,7 @@
         ${sec('其他', list(j.others))}
         <div class="apply-box">
           <b>怎麼應徵？</b><br>${esc(j.howToApply).replace(/\n/g, '<br>')}
-          <div style="margin-top:6px">聯絡人：${esc(j.contactName)}${j.contactPhone ? '｜☎ <a href="tel:' + esc(String(j.contactPhone).replace(/[^\d+#]/g, '')) + '">' + esc(j.contactPhone) + '</a>' : ''}${j.contactEmail ? '｜✉ <a href="mailto:' + esc(j.contactEmail) + '">' + esc(j.contactEmail) + '</a>' : ''}</div>
+          <div class="contact-line"><span class="ci">聯絡人：${esc(j.contactName)}</span>${j.contactPhone ? '<span class="ci">☎ <a href="tel:' + esc(String(j.contactPhone).replace(/[^\d+#]/g, '')) + '">' + esc(j.contactPhone) + '</a></span>' : ''}${j.contactEmail ? '<span class="ci">✉ <a href="mailto:' + esc(j.contactEmail) + '">' + esc(j.contactEmail) + '</a></span>' : ''}</div>
         </div>
       </div>
       <div class="job-foot">
@@ -80,5 +80,13 @@
     </article>`;
   }
 
-  window.JobUI = { esc, money, payText, renderJobCard, daysLeft, isYes };
+  // 依日期取得當時的最低工資；next 為之後的下一次調整
+  function wageAt(date) {
+    const list = (window.JOB_CONFIG && window.JOB_CONFIG.WAGE_SCHEDULE) || [];
+    let cur = list[0], next = null;
+    list.forEach((w, i) => { if (w.from <= date) { cur = w; next = list[i + 1] || null; } });
+    return { cur, next };
+  }
+
+  window.JobUI = { esc, money, payText, renderJobCard, daysLeft, isYes, wageAt };
 })();

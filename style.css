@@ -22,6 +22,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -52,7 +53,7 @@ a { color: var(--navy-2); }
 .school { font-size: 15px; font-weight: 700; letter-spacing: .06em; }
 .school-sub { font-size: 12.5px; opacity: .75; letter-spacing: .02em; }
 .site-header h1 { margin: 14px 0 6px; font-size: clamp(26px, 5vw, 38px); font-weight: 900; letter-spacing: .02em; }
-.site-header p { margin: 0; opacity: .85; max-width: 640px; }
+.site-header p { margin: 0; opacity: .85; max-width: 760px; text-wrap: pretty; }
 .header-actions { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
 
 .btn {
@@ -118,11 +119,17 @@ main { max-width: 1080px; margin: -46px auto 0; padding: 0 16px 60px; position: 
   background: var(--green-soft); border-radius: 10px; padding: 10px 12px; font-size: 14.5px;
 }
 .apply-box b { color: var(--green); }
+.contact-line { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.contact-line .ci { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; }
+.contact-line a { overflow-wrap: anywhere; }
+.ph { display: inline-block; }
+.nowrap { white-space: nowrap; }
 
 /* ---------- 頁尾 ---------- */
 .site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 40px; display: grid; gap: 4px; justify-items: center; }
 .site-footer .foot-logo { opacity: .9; margin-bottom: 4px; }
 .site-footer .copy { opacity: .7; margin-top: 4px; }
+.foot-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
 
 @media (max-width: 600px) {
   .panel { padding: 16px; }
