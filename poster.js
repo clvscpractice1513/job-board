@@ -1,4 +1,4 @@
-// 徵才公告圖產生器（審核頁用）© 中壢高商實習處就業組
+// 就業機會快報圖產生器（審核頁用）© 中壢高商實習處就業組
 // 用 Canvas 直接繪製，不需要外部套件。JobPoster.render(job) 回傳 Promise<canvas>
 (function () {
   const W = 1080, PAD = 64, INNER = W - PAD * 2;
@@ -70,7 +70,7 @@
       ctx.fillStyle = '#c9d3e0'; ctx.font = f(30, 500); ctx.textBaseline = 'alphabetic';
       ctx.fillText('桃園市立中壢高級商業職業學校', tx, cy - 22);
       ctx.fillStyle = '#fff'; ctx.font = f(64, 900);
-      ctx.fillText('實習處　徵才公告', tx, cy + 50);
+      ctx.fillText('就業機會快報', tx, cy + 50);
     });
     y = HH + 48;
 
@@ -238,7 +238,7 @@
 
   function fileName(j) {
     const clean = s => String(s || '').replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 20);
-    return `徵才公告_${clean(j.company)}_${clean(j.title)}.png`;
+    return `就業機會快報_${clean(j.company)}_${clean(j.title)}.png`;
   }
 
   window.JobPoster = { render, fileName };
