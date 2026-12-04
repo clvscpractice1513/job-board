@@ -71,6 +71,13 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14.5px; opacity: 0; transition: .25s; pointer-events: none; z-index: 10; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
   .busy { opacity: .5; pointer-events: none; }
+  .poster-modal { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .poster-box { background: #fff; border-radius: 16px; width: min(560px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden; }
+  .poster-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .poster-img { overflow: auto; padding: 14px; background: #eceae4; text-align: center; color: var(--muted); min-height: 120px; }
+  .poster-img img { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .poster-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 18px 4px; }
+  .poster-tip { margin: 0; padding: 0 18px 14px; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -110,10 +117,22 @@
   </section>
 </main>
 
+<div class="poster-modal" id="posterModal" hidden>
+  <div class="poster-box" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+    <div class="poster-head"><b id="posterTitle">徵才公告圖</b><button type="button" class="linkbtn" id="posterClose">關閉 ✕</button></div>
+    <div class="poster-img" id="posterImg">產生中…</div>
+    <div class="poster-actions">
+      <a class="btn btn-accent" id="posterDownload" download>⬇ 下載圖片</a>
+      <button type="button" class="btn btn-navy" id="posterShare" hidden>分享／存到相簿</button>
+    </div>
+    <p class="poster-tip">手機若無法下載，可長按上方圖片「儲存影像」。</p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <footer class="site-footer"><div class="foot-inner"><div>Copyright © 2026 中壢高商實習處就業組</div></div></footer>
 
 <script src="config.js?v=20261203d"></script>
+<script src="poster.js?v=20261204a"></script>
 <script src="common.js?v=20261203d"></script>
 <script>
 (function () {
@@ -218,9 +237,9 @@
 
     let actions = '';
     if (j.status === '待審核') actions = `<button class="btn btn-green" data-act="approve">✓ 核准公告</button><button class="btn btn-red" data-act="reject">✕ 退件</button>`;
-    else if (j.status === '已核准') actions = `<button class="btn btn-gray" data-act="remove">下架</button>`;
+    else if (j.status === '已核准') actions = `<button class="btn btn-navy" data-act="poster">🖼 存成公告圖</button><button class="btn btn-gray" data-act="remove">下架</button>`;
     else if (j.status === '退件') actions = `<button class="btn btn-green" data-act="approve">改為核准</button><button class="btn btn-gray" data-act="pending">改回待審核</button>`;
-    else actions = `<button class="btn btn-green" data-act="approve">重新上架</button>`;
+    else actions = `<button class="btn btn-green" data-act="approve">重新上架</button><button class="btn btn-gray" data-act="poster">🖼 公告圖</button>`;
 
     return `
     <article class="case s-${esc(j.status)}" data-id="${esc(j.id)}">
@@ -318,7 +337,38 @@
       if (confirm(`確定下架「${j.company}／${j.title}」？\n職缺會從職缺牆移除（不會寄信）。`)) update(id, '已下架', undefined, el);
     } else if (act === 'pending') {
       update(id, '待審核', undefined, el);
+    } else if (act === 'poster') {
+      openPoster(j);
     }
+  });
+
+  // ---------- 公告圖 ----------
+  let posterFile = null;
+  async function openPoster(j) {
+    const m = $('posterModal');
+    $('posterImg').textContent = '產生中…';
+    $('posterDownload').removeAttribute('href');
+    $('posterShare').hidden = true;
+    m.hidden = false;
+    try {
+      const canvas = await JobPoster.render(j);
+      const name = JobPoster.fileName(j);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      const url = URL.createObjectURL(blob);
+      $('posterImg').innerHTML = '';
+      const img = new Image(); img.src = url; img.alt = j.company + '／' + j.title + ' 徵才公告圖';
+      $('posterImg').appendChild(img);
+      $('posterDownload').href = url; $('posterDownload').download = name;
+      posterFile = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [posterFile] })) $('posterShare').hidden = false;
+    } catch (err) {
+      $('posterImg').textContent = '產生失敗：' + err.message;
+    }
+  }
+  $('posterClose').addEventListener('click', () => { $('posterModal').hidden = true; });
+  $('posterModal').addEventListener('click', e => { if (e.target.id === 'posterModal') $('posterModal').hidden = true; });
+  $('posterShare').addEventListener('click', () => {
+    if (posterFile) navigator.share({ files: [posterFile], title: posterFile.name }).catch(() => {});
   });
 
   // 自動登入
